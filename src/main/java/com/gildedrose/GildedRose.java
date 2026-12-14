@@ -19,16 +19,13 @@ class GildedRose {
             item.sellIn = item.sellIn - 1;
         }
         protected abstract void updateQuality();
-        protected void increaseQuality(int amount)
-        {
+        protected void increaseQuality(int amount){
             item.quality = Math.min(MAX_QUALITY, item.quality + amount);
         }
-        protected void decreaseQuality(int amount)
-        {
+        protected void decreaseQuality(int amount){
             item.quality = Math.max(MIN_QUALITY, item.quality - amount);
         }
-        protected boolean hasPassedSellByDate()
-        {
+        protected boolean hasPassedSellByDate(){
             return item.sellIn <= 0;
         }
     }    
@@ -36,6 +33,11 @@ class GildedRose {
     class AgedBrie extends ShelfItem {
         AgedBrie(Item item) { super(item); }
         protected void updateQuality() { increaseQuality(hasPassedSellByDate() ? 2 : 1); }
+    } 
+
+    class BackstagePass extends ShelfItem {
+        BackstagePass(Item item) { super(item); }
+        protected void updateQuality() { updateBackstagePass(item); }
     }
 
 
