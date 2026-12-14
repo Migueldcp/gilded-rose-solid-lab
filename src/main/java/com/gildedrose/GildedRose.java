@@ -44,6 +44,11 @@ class GildedRose {
         ConjuredItem(Item item) { super(item); }
         protected void updateQuality() { decreaseQuality(hasPassedSellByDate() ? 4 : 2); }
     } 
+    
+    class NormalItem extends ShelfItem {
+        NormalItem(Item item) { super(item); }
+        protected void updateQuality() { decreaseQuality(hasPassedSellByDate() ? 2 : 1); }
+    } 
 
 
     Item[] items;
