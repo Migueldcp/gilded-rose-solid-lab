@@ -11,7 +11,17 @@ class GildedRose {
     private static final int BACKSTAGE_DOUBLE_INCREASE_DAYS = 10;
     private static final int BACKSTAGE_TRIPLE_INCREASE_DAYS = 5;
 
-    abstract class ShelfItem {
+    class ShelfItems {
+        static ShelfItem of(Item item) { // static: called on the class, ShelfItems.of(item)
+            if (item.name.equals(AGED_BRIE)) return new AgedBrie(item);
+            if (item.name.equals(BACKSTAGE_PASS)) return new BackstagePass(item);
+            if (item.name.equals(SULFURAS)) return new LegendaryItem(item);
+            if (item.name.startsWith(CONJURED)) return new ConjuredItem(item);
+            return new NormalItem(item);
+        }
+    }
+
+    static abstract class ShelfItem {
         protected final Item item;
         ShelfItem(Item item) { this.item = item; }
         void endOfDay() {
@@ -30,34 +40,49 @@ class GildedRose {
         }
     }    
 
-    class AgedBrie extends ShelfItem {
+    static class AgedBrie extends ShelfItem {
         AgedBrie(Item item) { super(item); }
         protected void updateQuality() { increaseQuality(hasPassedSellByDate() ? 2 : 1); }
     } 
 
-    class BackstagePass extends ShelfItem {
+    static class BackstagePass extends ShelfItem {
         BackstagePass(Item item) { super(item); }
-        protected void updateQuality() { updateBackstagePass(item); }
+        protected void updateQuality() { 
+            if (hasPassedSellByDate()) {
+                item.quality = MIN_QUALITY;
+                return;
+            }
+            increaseQuality(backstagePassIncrease(item.sellIn));
+        }
+
+        int backstagePassIncrease(int daysToConcert) {
+            if (daysToConcert <= BACKSTAGE_TRIPLE_INCREASE_DAYS) {
+                return 3;
+            }
+            if (daysToConcert <= BACKSTAGE_DOUBLE_INCREASE_DAYS) {
+                return 2;
+            }
+            return 1;
+        } 
     }
     
-    class ConjuredItem extends ShelfItem {
+    static class ConjuredItem extends ShelfItem {
         ConjuredItem(Item item) { super(item); }
         protected void updateQuality() { decreaseQuality(hasPassedSellByDate() ? 4 : 2); }
     } 
     
-    class NormalItem extends ShelfItem {
+    static class NormalItem extends ShelfItem {
         NormalItem(Item item) { super(item); }
         protected void updateQuality() { decreaseQuality(hasPassedSellByDate() ? 2 : 1); }
     } 
     
-    class LegendaryItem extends ShelfItem {
+    static class LegendaryItem extends ShelfItem {
         LegendaryItem(Item item) { super(item); }
         void endOfDay() {
 
         } 
         protected void updateQuality() {  }
     } 
-
 
     Item[] items;
 
@@ -67,61 +92,7 @@ class GildedRose {
 
     public void updateQuality() {
         for (Item item : items) {
-            endOfDay(item);
+            ShelfItems.of(item).endOfDay();
         }
-    }
-
-    private void endOfDay(Item item) {
-        if (isLegendary(item)) {
-            return;
-        }
-        updateItemQuality(item);
-        item.sellIn = item.sellIn - 1;
-    }
-
-    private void updateItemQuality(Item item) {
-        if (item.name.equals(AGED_BRIE)) {
-            increaseQuality(item, hasPassedSellByDate(item) ? 2 : 1);
-        } else if (item.name.equals(BACKSTAGE_PASS)) {
-            updateBackstagePass(item);
-        } else if (item.name.startsWith(CONJURED)) {
-            decreaseQuality(item, hasPassedSellByDate(item) ? 4 : 2);
-        } else {
-            decreaseQuality(item, hasPassedSellByDate(item) ? 2 : 1);
-        }
-    }
-
-    private void updateBackstagePass(Item item) {
-        if (hasPassedSellByDate(item)) {
-            item.quality = MIN_QUALITY;
-            return;
-        }
-        increaseQuality(item, backstagePassIncrease(item.sellIn));
-    }
-
-    private int backstagePassIncrease(int daysToConcert) {
-        if (daysToConcert <= BACKSTAGE_TRIPLE_INCREASE_DAYS) {
-            return 3;
-        }
-        if (daysToConcert <= BACKSTAGE_DOUBLE_INCREASE_DAYS) {
-            return 2;
-        }
-        return 1;
-    }
-
-    private boolean isLegendary(Item item) {
-        return item.name.equals(SULFURAS);
-    }
-
-    private boolean hasPassedSellByDate(Item item) {
-        return item.sellIn <= 0;
-    }
-
-    private void increaseQuality(Item item, int amount) {
-        item.quality = Math.min(MAX_QUALITY, item.quality + amount);
-    }
-
-    private void decreaseQuality(Item item, int amount) {
-        item.quality = Math.max(MIN_QUALITY, item.quality - amount);
     }
 }
