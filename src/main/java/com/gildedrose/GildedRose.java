@@ -11,6 +11,20 @@ class GildedRose {
     private static final int BACKSTAGE_DOUBLE_INCREASE_DAYS = 10;
     private static final int BACKSTAGE_TRIPLE_INCREASE_DAYS = 5;
 
+    abstract class ShelfItem {
+        protected final Item item;
+        ShelfItem(Item item) { this.item = item; }
+        void endOfDay() {
+            updateQuality();
+            item.sellIn = item.sellIn - 1;
+        }
+        protected abstract void updateQuality();
+        protected abstract void increaseQuality();
+        protected abstract void decreaseQuality();
+        protected abstract void hasPassedSellByDate();
+    }
+
+
     Item[] items;
 
     public GildedRose(Item[] items) {
