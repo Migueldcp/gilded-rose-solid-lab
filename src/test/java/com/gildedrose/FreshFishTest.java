@@ -6,7 +6,7 @@ import static com.gildedrose.GildedRoseTest.assertItem;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-@Disabled("Delete this line when you start adding Fresh Fish")
+//@Disabled("Delete this line when you start adding Fresh Fish")
 class FreshFishTest {
 
     private static final String FRESH_FISH = "Fresh Fish";
