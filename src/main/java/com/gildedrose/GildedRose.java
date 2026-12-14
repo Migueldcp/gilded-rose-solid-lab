@@ -49,6 +49,14 @@ class GildedRose {
         NormalItem(Item item) { super(item); }
         protected void updateQuality() { decreaseQuality(hasPassedSellByDate() ? 2 : 1); }
     } 
+    
+    class LegendaryItem extends ShelfItem {
+        LegendaryItem(Item item) { super(item); }
+        void endOfDay() {
+
+        } 
+        protected void updateQuality() {  }
+    } 
 
 
     Item[] items;
